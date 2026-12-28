@@ -60,8 +60,8 @@ async function handleMaterialsMovementPage() {
     };
 
     // كل مواد كل الحملات مجمّعة (بدون تكرار)، لأن الصفحة لم تعد مرتبطة بحملة/تقرير واحد.
-    // التصنيف مرن: يقبل أي نص فيه «تذوق» / tast / sampl (مثل «مادة تذوق» أو
-    // «مادة بيعية، مادة تذوق» بعد الدمج بين الحملات)، بدل المطابقة الحرفية فقط.
+    // تظهر فقط مواد التذوق: أي تصنيف فيه «تذوق» / tast / sampl (مثل «مادة تذوق»
+    // أو «مادة بيعية، مادة تذوق» بعد الدمج). مواد البيع الخالصة لا تظهر هنا.
     function isTastingProductCategory(category) {
         const t = String(category ?? '').trim().toLowerCase();
         return !t ? false : /(تذوق|tast|sampl)/.test(t);
