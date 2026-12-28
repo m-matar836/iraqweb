@@ -2453,7 +2453,7 @@
                             });
                             if (!response.ok) return;
                             const manifest = await response.json();
-                            if (manifest && manifest.build && manifest.build !== 'v168') reloadForUpdate();
+                            if (manifest && manifest.build && manifest.build !== 'v169') reloadForUpdate();
                         } catch (e) { /* لا نوقف التطبيق عند فشل فحص التحديث */ }
                     };
                     checkForSiteUpdate();
