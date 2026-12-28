@@ -1116,7 +1116,7 @@ function approveMovement(payload) {
   return { status: 'success', message: status === 'approved' ? 'تم اعتماد الحركة.' : 'تم رفض الحركة.' };
 }
 
-// V69: تعديل حركة سحب/مرتجع غير معتمدة — صاحبها (أو admin/manager/auditor).
+// V69: تعديل حركة سحب/مرتجع/صرف غير معتمدة — صاحبها (أو admin/manager/auditor).
 // المعتمدة لا تُعدَّل، وبعد التعديل تعود الحركة «قيد المراجعة» ويُمحى أثر الاعتماد/الرفض.
 function editFestivalMovement(payload, emp) {
   payload = payload || {};
@@ -1129,7 +1129,7 @@ function editFestivalMovement(payload, emp) {
   const invoiceNumber = String(payload.invoiceNumber || '').trim();
   if (!item) throw new Error('اسم المادة مطلوب');
   if (!Number.isFinite(quantity) || quantity <= 0) throw new Error('الكمية يجب أن تكون رقماً أكبر من 0');
-  if (operation !== 'سحب' && operation !== 'مرتجع') throw new Error('نوع العملية يجب أن يكون "سحب" أو "مرتجع"');
+  if (operation !== 'سحب' && operation !== 'مرتجع' && operation !== 'صرف') throw new Error('نوع العملية يجب أن يكون "سحب" أو "مرتجع" أو "صرف"');
 
   const requesterId = String((emp && emp.id) || payload.createdById || '').trim();
   const requesterRole = String((emp && emp.systemRole) || '').trim().toLowerCase();
@@ -3001,7 +3001,9 @@ if (!newMarket) {
 // سحب / مرتجع مواد (festivalMovement) — مبنية على المستخدم (createdById)
 // أنواع العمليات في العمود operation:
 //   "سحب" / "مرتجع"  -> تُدخل يدوياً من صفحة سحب/مرتجع المواد.
-//   "صرف"            -> تُسجَّل تلقائياً من جدول المصاريف عند حفظ تقرير "ترويج وبيع مباشر".
+//   "صرف"            -> تُدخل يدوياً من نفس الصفحة، وتُسجَّل أيضاً تلقائياً من
+//                       جدول المصاريف عند حفظ تقرير "ترويج وبيع مباشر".
+//                       تُطرح من المتبقي في المحصلة (سحب - مرتجع - صرف - مبيعات).
 //   "مبيعات"         -> تُسجَّل فقط يدوياً عبر زر "إرسال صافي المحصلة إلى المبيعات"
 //                       (لم تعد تلقائية)، وتُصفّر محصلة المستخدم لحظة إرسالها.
 // ===============================================================
@@ -3138,7 +3140,7 @@ function computeUserFestivalSummary(userId) {
   return Array.from(map.values()).map(e => ({ ...e, remaining: e.withdrawn - e.returned - e.expensed - e.sold }));
 }
 
-// سجل يدوي لسحب/مرتجع مواد مرتبط بالمستخدم الحالي (وليس بتقرير معيّن بالضرورة)، مع رقم فاتورة اختياري.
+// سجل يدوي لسحب/مرتجع/صرف مواد مرتبط بالمستخدم الحالي (وليس بتقرير معيّن بالضرورة)، مع رقم فاتورة اختياري.
 function addFestivalMovement(payload) {
   payload = payload || {};
   const createdById = String(payload.createdById || '').trim();
@@ -3157,7 +3159,7 @@ function addFestivalMovement(payload) {
     const invoiceNumber = String((it && it.invoiceNumber) || '').trim();
     if (!item) throw new Error('اسم المادة مطلوب');
     if (!Number.isFinite(quantity) || quantity <= 0) throw new Error('الكمية يجب أن تكون رقماً أكبر من صفر (المادة: ' + item + ')');
-    if (operation !== 'سحب' && operation !== 'مرتجع') throw new Error('العملية يجب أن تكون "سحب" أو "مرتجع" (المادة: ' + item + ')');
+    if (operation !== 'سحب' && operation !== 'مرتجع' && operation !== 'صرف') throw new Error('العملية يجب أن تكون "سحب" أو "مرتجع" أو "صرف" (المادة: ' + item + ')');
     return [reportId, item, quantity, operation, now, createdById, createdByName, invoiceNumber];
   });
 
