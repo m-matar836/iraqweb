@@ -3209,3 +3209,25 @@ body.page-access-read textarea:not([readonly]) {
   text-align: center;
   font-weight: normal;
 }
+
+/* تثبيت عمود التاريخ يمين (RTL) عند التمرير الأفقي لنقاط الخطة */
+.monthly-plan-table-wrap { overflow: auto; max-width: 100%; position: relative; }
+#mpExcelGrid th.mp-sticky-col,
+#mpExcelGrid td.mp-sticky-col {
+  position: sticky;
+  right: 0;
+  left: auto;
+  z-index: 3;
+  background: var(--bs-body-bg, #fff);
+  box-shadow: -2px 0 4px rgba(0,0,0,.08);
+}
+#mpExcelGrid thead th.mp-sticky-col {
+  z-index: 4;
+  background: var(--bs-table-bg, #f8f9fa);
+}
+html[data-bs-theme="dark"] #mpExcelGrid th.mp-sticky-col,
+html[data-bs-theme="dark"] #mpExcelGrid td.mp-sticky-col,
+.dark-mode #mpExcelGrid th.mp-sticky-col,
+.dark-mode #mpExcelGrid td.mp-sticky-col {
+  background: #1e1e2f;
+}
